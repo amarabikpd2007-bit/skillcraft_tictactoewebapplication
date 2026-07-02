@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic-Tac-Toe Game</title>
+
+<style>
+    *{
+        margin:0;
+        padding:0;
+        box-sizing:border-box;
+        font-family:Arial, sans-serif;
+    }
+
+    body{
+        background:linear-gradient(135deg,#1e293b,#0f172a);
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        min-height:100vh;
+    }
+
+    .container{
+        text-align:center;
+        background:white;
+        padding:30px;
+        border-radius:20px;
+        box-shadow:0 10px 20px rgba(0,0,0,0.3);
+    }
+
+    h1{
+        margin-bottom:20px;
+        color:#333;
+    }
+
+    #status{
+        margin-bottom:20px;
+        font-size:20px;
+        font-weight:bold;
+        color:#444;
+    }
+
+    .board{
+        display:grid;
+        grid-template-columns:repeat(3,100px);
+        grid-template-rows:repeat(3,100px);
+        gap:10px;
+        justify-content:center;
+    }
+
+    .cell{
+        background:#f1f5f9;
+        border:none;
+        font-size:40px;
+        font-weight:bold;
+        cursor:pointer;
+        border-radius:10px;
+    }
+
+    .cell:hover{
+        background:#dbeafe;
+    }
+
+    #restart{
+        margin-top:20px;
+        padding:12px 20px;
+        border:none;
+        background:#2563eb;
+        color:white;
+        border-radius:10px;
+        cursor:pointer;
+        font-size:16px;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Tic-Tac-Toe</h1>
+
+    <div id="status">Player X's Turn</div>
+
+    <div class="board">
+        <button class="cell"></button>
+        <button class="cell"></button>
+        <button class="cell"></button>
+        <button class="cell"></button>
+        <button class="cell"></button>
+        <button class="cell"></button>
+        <button class="cell"></button>
+        <button class="cell"></button>
+        <button class="cell"></button>
+    </div>
+
+    <button id="restart">Restart Game</button>
+</div>
+
+<script>
+const cells = document.querySelectorAll(".cell");
+const statusText = document.getElementById("status");
+const restartBtn = document.getElementById("restart");
+
+let currentPlayer = "X";
+let gameActive = true;
+let gameState = ["","","","","","","","",""];
+
+const winningConditions = [
+    [0,1,2],
+    [3,4,5],
+    [6,7,8],
+    [0,3,6],
+    [1,4,7],
+    [2,5,8],
+    [0,4,8],
+    [2,4,6]
+];
+
+function handleCellClick() {
+    const cellIndex = this.getAttribute("data-index");
+
+    if (gameState[cellIndex] !== "" || !gameActive) {
+        return;
+    }
+
+    gameState[cellIndex] = currentPlayer;
+    this.textContent = currentPlayer;
+
+    checkWinner();
+}
+
+function checkWinner() {
+    let roundWon = false;
+
+    for (let i = 0; i < winningConditions.length; i++) {
+        const condition = winningConditions[i];
+
+        const a = gameState[condition[0]];
+        const b = gameState[condition[1]];
+        const c = gameState[condition[2]];
+
+        if (a === "" || b === "" || c === "") {
+            continue;
+        }
+
+        if (a === b && b === c) {
+            roundWon = true;
+            break;
+        }
+    }
+
+    if (roundWon) {
+        statusText.textContent = `Player ${currentPlayer} Wins!`;
+        gameActive = false;
+        return;
+    }
+
+    if (!gameState.includes("")) {
+        statusText.textContent = "Game Draw!";
+        gameActive = false;
+        return;
+    }
+
+    currentPlayer = currentPlayer === "X" ? "O" : "X";
+    statusText.textContent = `Player ${currentPlayer}'s Turn`;
+}
+
+function restartGame() {
+    currentPlayer = "X";
+    gameActive = true;
+    gameState = ["","","","","","","","",""];
+
+    statusText.textContent = "Player X's Turn";
+
+    cells.forEach(cell => {
+        cell.textContent = "";
+    });
+}
+
+cells.forEach((cell, index) => {
+    cell.setAttribute("data-index", index);
+    cell.addEventListener("click", handleCellClick);
+});
+
+restartBtn.addEventListener("click", restartGame);
+</script>
+
+</body>
+</html>
